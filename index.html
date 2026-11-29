@@ -158,7 +158,7 @@
                         <i class="fa-solid fa-users mr-1"></i> Customers 🔒
                     </button>
                     <button onclick="switchViewWithPermission('staff')" id="nav-staff-btn" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-200 hover:text-white hover:bg-white/10 transition whitespace-nowrap">
-                        <i class="fa-solid fa-address-book mr-1"></i> Staff
+                        <i class="fa-solid fa-address-book mr-1"></i> Contacts & Staff
                     </button>
                     <button onclick="switchViewWithPermission('products')" id="nav-prod-btn" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-200 hover:text-white hover:bg-white/10 transition whitespace-nowrap">
                         <i class="fa-solid fa-boxes-stacked mr-1"></i> Inventory 🔒
@@ -273,18 +273,30 @@
             </div>
         </div>
 
-        <!-- MESSAGES & NOTICE BOARD VIEW (OPEN TO ALL USERS) -->
+        <!-- MESSAGES & NOTICE BOARD VIEW (OPEN TO ALL USERS + LIVE SYNC) -->
         <div id="view-messages" class="hidden space-y-4 sm:space-y-6">
             <div class="bg-white/90 backdrop-blur-xl p-4 sm:p-6 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
                     <h2 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight flex items-center">
-                        <i class="fa-solid fa-comments text-emerald-600 mr-2.5"></i> Team Messages & Notice Board
+                        <i class="fa-solid fa-comments text-emerald-600 mr-2.5"></i> Team Messages & Live SMS Board
                     </h2>
-                    <p class="text-xs text-slate-500 font-medium mt-0.5">Open communication board for all operators, cashiers, and admin. Share shift notes, stock updates, or direct messages.</p>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Live shared SMS across Bangladesh, India, and worldwide users when cloud sync is active.</p>
                 </div>
-                <div class="flex items-center space-x-2 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-2xl text-xs font-bold text-emerald-800">
-                    <i class="fa-solid fa-circle-user text-emerald-600 text-sm"></i>
-                    <span>Posting as: <strong id="msg-current-sender">Guest</strong></span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="live-sync-status-pill" class="flex items-center space-x-1.5 bg-slate-100 border border-slate-200 px-3 py-2 rounded-2xl text-xs font-bold text-slate-700">
+                        <span id="live-sync-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        <span id="live-sync-label">Local Browser Mode</span>
+                    </div>
+                    <button onclick="syncMessagesFromCloud(true)" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-2xl text-xs font-bold transition" title="Refresh Live SMS">
+                        <i class="fa-solid fa-rotate mr-1"></i> Sync Now
+                    </button>
+                    <button onclick="openLiveSyncModal()" class="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-2xl text-xs font-bold transition shadow-sm" title="Configure Live Cloud Database URL">
+                        <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Cloud DB
+                    </button>
+                    <div class="flex items-center space-x-2 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-2xl text-xs font-bold text-emerald-800">
+                        <i class="fa-solid fa-circle-user text-emerald-600 text-sm"></i>
+                        <span>Posting as: <strong id="msg-current-sender">Guest</strong></span>
+                    </div>
                 </div>
             </div>
 
@@ -293,20 +305,28 @@
                 <div class="lg:col-span-5">
                     <div class="bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200/60 space-y-4 sticky top-24">
                         <h3 class="font-black text-slate-800 text-base flex items-center border-b border-slate-100 pb-3">
-                            <i class="fa-solid fa-paper-plane text-emerald-600 mr-2"></i> Send New Message / Note
+                            <i class="fa-solid fa-paper-plane text-emerald-600 mr-2"></i> Send New Live SMS / Note
                         </h3>
 
                         <form onsubmit="sendUserMessage(event)" class="space-y-4">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-black text-slate-500 uppercase tracking-wider mb-1.5">Country / Region</label>
+                                    <select id="msg-country" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <option value="Bangladesh">🇧🇩 Bangladesh</option>
+                                        <option value="India">🇮🇳 India</option>
+                                        <option value="Others">🌍 Others</option>
+                                    </select>
+                                </div>
                                 <div>
                                     <label class="block text-[11px] font-black text-slate-500 uppercase tracking-wider mb-1.5">Send To</label>
-                                    <select id="msg-recipient" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <select id="msg-recipient" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                         <option value="All Users">All Users (Everyone)</option>
                                     </select>
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-black text-slate-500 uppercase tracking-wider mb-1.5">Priority / Tag</label>
-                                    <select id="msg-priority" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <select id="msg-priority" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                         <option value="Normal">Normal Note</option>
                                         <option value="Important">Important</option>
                                         <option value="Urgent">Urgent Alert</option>
@@ -322,13 +342,13 @@
 
                             <div>
                                 <label class="block text-[11px] font-black text-slate-500 uppercase tracking-wider mb-1.5">Message Text *</label>
-                                <textarea id="msg-body" rows="4" required placeholder="Write your message here for all users or a team member..." 
+                                <textarea id="msg-body" rows="4" required placeholder="Write your live message here for users in Bangladesh, India, or anywhere..." 
                                     class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
                             </div>
 
                             <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-sm rounded-2xl shadow-lg shadow-emerald-600/30 transition transform active:scale-95 flex items-center justify-center space-x-2">
                                 <i class="fa-solid fa-paper-plane"></i>
-                                <span>Post Message</span>
+                                <span>Post Live SMS</span>
                             </button>
                         </form>
                     </div>
@@ -342,12 +362,20 @@
                             <button onclick="setMessageFilter('inbox')" id="msg-filter-inbox" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">For Me & All</button>
                             <button onclick="setMessageFilter('sent')" id="msg-filter-sent" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Sent by Me</button>
                         </div>
-                        <div class="relative w-full sm:w-56">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-emerald-600">
-                                <i class="fa-solid fa-search text-xs"></i>
-                            </span>
-                            <input type="text" id="msg-search" oninput="renderMessagesView()" placeholder="Search messages..." 
-                                class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <select id="msg-country-filter" onchange="renderMessagesView()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="All">All Countries</option>
+                                <option value="Bangladesh">🇧🇩 Bangladesh</option>
+                                <option value="India">🇮🇳 India</option>
+                                <option value="Others">🌍 Others</option>
+                            </select>
+                            <div class="relative flex-1 sm:w-44">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-emerald-600">
+                                    <i class="fa-solid fa-search text-xs"></i>
+                                </span>
+                                <input type="text" id="msg-search" oninput="renderMessagesView()" placeholder="Search messages..." 
+                                    class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
                         </div>
                     </div>
 
@@ -697,6 +725,41 @@
         </div>
 
     </main>
+
+    <!-- LIVE CLOUD SMS CONFIG MODAL -->
+    <div id="live-sync-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
+            <div class="p-4 sm:p-6 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-emerald-800 to-teal-900 text-white">
+                <h3 class="font-black text-base sm:text-lg flex items-center">
+                    <i class="fa-solid fa-cloud-arrow-up text-emerald-300 mr-2.5"></i> Live Global SMS Database
+                </h3>
+                <button onclick="closeLiveSyncModal()" class="text-white/70 hover:text-white p-2 rounded-xl hover:bg-white/10 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="saveLiveSyncConfig(event)" class="p-5 sm:p-7 space-y-4">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Connected to your Firebase Realtime Database so users in <strong>Bangladesh</strong>, <strong>India</strong>, and anywhere else on GitHub see live SMS messages.
+                </p>
+                <div>
+                    <label class="block text-xs font-black text-slate-500 uppercase tracking-wider mb-1.5">Firebase Realtime DB URL</label>
+                    <input type="url" id="live-sync-url-input" required placeholder="https://mehrabshop-84f8c-default-rtdb.firebaseio.com"
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+                    <button type="button" onclick="clearLiveSyncConfig()" class="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-2xl transition">
+                        Local Only
+                    </button>
+                    <button type="button" onclick="closeLiveSyncModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 text-xs rounded-2xl transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 font-bold text-white text-xs rounded-2xl shadow-lg transition">
+                        Save & Sync
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- ADD / EDIT PRODUCT MODAL -->
     <div id="product-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4">
@@ -1417,6 +1480,9 @@
         // Optional: Set your Google Analytics 4 Measurement ID (e.g., 'G-XXXXXXXXXX') to track visitors across all devices
         window.GA_MEASUREMENT_ID = '';
 
+        // Firebase Realtime Database URL for live shared SMS across Bangladesh, India, and worldwide on GitHub
+        window.LIVE_SMS_DB_URL = 'https://mehrabshop-84f8c-default-rtdb.firebaseio.com';
+
         const defaultCompanyInfo = {
             name: "Shop Name",
             sub: "POS, Ledger & Due Manager",
@@ -1458,6 +1524,167 @@
         let activeCategory = 'All';
         let searchQuery = '';
         let activeMessageFilter = 'all';
+        let liveSyncInterval = null;
+
+        function getActiveLiveDbUrl() {
+            const savedUrl = (localStorage.getItem('veggie_pos_live_sms_url') || '').trim();
+            const rawUrl = window.LIVE_SMS_DB_URL && window.LIVE_SMS_DB_URL.trim() !== '' ? window.LIVE_SMS_DB_URL.trim() : savedUrl;
+            return rawUrl ? rawUrl.replace(/\/+$/, '') : '';
+        }
+
+        function detectUserCountry() {
+            const savedCountry = localStorage.getItem('veggie_pos_user_country');
+            if (savedCountry) return savedCountry;
+            try {
+                const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                if (tz.includes('Dhaka')) return 'Bangladesh';
+                if (tz.includes('Kolkata') || tz.includes('Calcutta')) return 'India';
+            } catch (e) {}
+            return 'Others';
+        }
+
+        function getCountryBadgeHTML(country) {
+            const c = country || 'Bangladesh';
+            if (c === 'Bangladesh') {
+                return '<span class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">🇧🇩 Bangladesh</span>';
+            }
+            if (c === 'India') {
+                return '<span class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-orange-100 text-orange-800 border border-orange-200">🇮🇳 India</span>';
+            }
+            return `<span class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200">🌍 ${c}</span>`;
+        }
+
+        function updateLiveSyncIndicator(isOnline = false) {
+            const pill = document.getElementById('live-sync-status-pill');
+            const dot = document.getElementById('live-sync-dot');
+            const label = document.getElementById('live-sync-label');
+            if (!pill || !dot || !label) return;
+
+            const dbUrl = getActiveLiveDbUrl();
+            if (dbUrl && isOnline) {
+                pill.className = "flex items-center space-x-1.5 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-2xl text-xs font-bold text-emerald-800";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-ping";
+                label.innerText = "Live Global Sync ON";
+            } else if (dbUrl) {
+                pill.className = "flex items-center space-x-1.5 bg-amber-50 border border-amber-200 px-3 py-2 rounded-2xl text-xs font-bold text-amber-800";
+                dot.className = "w-2 h-2 rounded-full bg-amber-500";
+                label.innerText = "Connecting Live Sync...";
+            } else {
+                pill.className = "flex items-center space-x-1.5 bg-slate-100 border border-slate-200 px-3 py-2 rounded-2xl text-xs font-bold text-slate-700";
+                dot.className = "w-2 h-2 rounded-full bg-slate-400";
+                label.innerText = "Local Browser Mode";
+            }
+        }
+
+        function openLiveSyncModal() {
+            const input = document.getElementById('live-sync-url-input');
+            if (input) input.value = getActiveLiveDbUrl();
+            document.getElementById('live-sync-modal').classList.remove('hidden');
+        }
+
+        function closeLiveSyncModal() {
+            document.getElementById('live-sync-modal').classList.add('hidden');
+        }
+
+        function saveLiveSyncConfig(e) {
+            e.preventDefault();
+            const url = document.getElementById('live-sync-url-input').value.trim().replace(/\/+$/, '');
+            if (url) {
+                localStorage.setItem('veggie_pos_live_sms_url', url);
+                closeLiveSyncModal();
+                startLiveMessagePolling();
+                syncMessagesFromCloud(true);
+                showToast('Live Global SMS Sync connected!');
+            }
+        }
+
+        function clearLiveSyncConfig() {
+            localStorage.removeItem('veggie_pos_live_sms_url');
+            window.LIVE_SMS_DB_URL = '';
+            if (liveSyncInterval) clearInterval(liveSyncInterval);
+            updateLiveSyncIndicator(false);
+            closeLiveSyncModal();
+            showToast('Switched back to Local Browser Mode', 'info');
+        }
+
+        async function pushMessageToCloud(msgObj) {
+            const dbUrl = getActiveLiveDbUrl();
+            if (!dbUrl) return;
+            try {
+                const res = await fetch(`${dbUrl}/live_sms/${encodeURIComponent(msgObj.id)}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(msgObj)
+                });
+                if (!res.ok) throw new Error('Push failed');
+                updateLiveSyncIndicator(true);
+            } catch (err) {
+                updateLiveSyncIndicator(false);
+                showToast('Cloud push failed. Check Firebase Realtime DB rules.', 'warning');
+            }
+        }
+
+        async function removeMessageFromCloud(msgId) {
+            const dbUrl = getActiveLiveDbUrl();
+            if (!dbUrl) return;
+            try {
+                await fetch(`${dbUrl}/live_sms/${encodeURIComponent(msgId)}.json`, {
+                    method: 'DELETE'
+                });
+            } catch (err) {}
+        }
+
+        async function syncMessagesFromCloud(notifyOnSuccess = false) {
+            const dbUrl = getActiveLiveDbUrl();
+            if (!dbUrl) {
+                updateLiveSyncIndicator(false);
+                return;
+            }
+            try {
+                const res = await fetch(`${dbUrl}/live_sms.json`);
+                if (!res.ok) throw new Error('Sync failed');
+                const data = await res.json();
+                updateLiveSyncIndicator(true);
+
+                if (data && typeof data === 'object') {
+                    const cloudList = Object.values(data).filter(m => m && m.id && m.body);
+                    const mergedMap = new Map();
+                    userMessages.forEach(m => mergedMap.set(m.id, m));
+                    cloudList.forEach(m => mergedMap.set(m.id, m));
+
+                    const merged = Array.from(mergedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    userMessages = merged;
+                    localStorage.setItem('veggie_pos_messages', JSON.stringify(userMessages));
+                    updateMessageBadge();
+                    renderMessagesView();
+                }
+                if (notifyOnSuccess) showToast('Live SMS feed synced!');
+            } catch (err) {
+                updateLiveSyncIndicator(false);
+                if (notifyOnSuccess) showToast('Could not reach Firebase URL. Check rules or URL.', 'error');
+            }
+        }
+
+        function startLiveMessagePolling() {
+            if (liveSyncInterval) clearInterval(liveSyncInterval);
+            const dbUrl = getActiveLiveDbUrl();
+            if (dbUrl) {
+                syncMessagesFromCloud(false);
+                liveSyncInterval = setInterval(() => syncMessagesFromCloud(false), 4000);
+            } else {
+                updateLiveSyncIndicator(false);
+            }
+        }
+
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'veggie_pos_messages' && e.newValue) {
+                try {
+                    userMessages = JSON.parse(e.newValue) || [];
+                    updateMessageBadge();
+                    renderMessagesView();
+                } catch (err) {}
+            }
+        });
 
         function trackEvent(eventName, params = {}) {
             if (typeof window.gtag === 'function' && window.GA_MEASUREMENT_ID) {
@@ -1538,6 +1765,11 @@
             localStorage.setItem('veggie_pos_local_visits', String(localVisits));
             trackEvent('app_open', { local_visits: localVisits });
 
+            const countrySelect = document.getElementById('msg-country');
+            if (countrySelect) {
+                countrySelect.value = detectUserCountry();
+            }
+
             checkAuthStatus();
             updateActiveUserBadge();
             updateClock();
@@ -1551,6 +1783,7 @@
             renderProducts();
             renderCart();
             renderMessagesView();
+            startLiveMessagePolling();
             renderCustomerTable();
             renderStaffTable();
             renderInventoryTable();
@@ -1775,25 +2008,32 @@
             const senderRole = senderOp ? senderOp.role : 'User';
             const recipient = document.getElementById('msg-recipient').value || 'All Users';
             const priority = document.getElementById('msg-priority').value || 'Normal';
+            const country = document.getElementById('msg-country').value || 'Bangladesh';
             const subject = document.getElementById('msg-subject').value.trim();
             const body = document.getElementById('msg-body').value.trim();
 
             if (!body) return;
 
+            localStorage.setItem('veggie_pos_user_country', country);
+
+            const now = new Date();
             const newMsg = {
                 id: 'MSG-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                createdAt: now.getTime(),
                 sender,
                 senderRole,
                 recipient,
                 priority,
+                country,
                 subject,
                 body,
-                timestamp: formatDateTimeCustom(new Date())
+                timestamp: formatDateTimeCustom(now)
             };
 
             userMessages.unshift(newMsg);
             localStorage.setItem('veggie_pos_messages', JSON.stringify(userMessages));
-            logUserActivity('Message Posted', `To ${recipient}${subject ? ': ' + subject : ''}`, sender);
+            pushMessageToCloud(newMsg);
+            logUserActivity('Message Posted', `[${country}] To ${recipient}${subject ? ': ' + subject : ''}`, sender);
 
             document.getElementById('msg-subject').value = '';
             document.getElementById('msg-body').value = '';
@@ -1801,7 +2041,7 @@
 
             updateMessageBadge();
             renderMessagesView();
-            showToast('Message posted for ' + recipient + '!');
+            showToast(`Message posted from ${country} for ${recipient}!`);
         }
 
         function deleteUserMessage(msgId) {
@@ -1819,6 +2059,7 @@
             if (confirm('Delete this message?')) {
                 userMessages = userMessages.filter(m => m.id !== msgId);
                 localStorage.setItem('veggie_pos_messages', JSON.stringify(userMessages));
+                removeMessageFromCloud(msgId);
                 logUserActivity('Message Deleted', `Deleted message from ${msg.sender}`);
                 updateMessageBadge();
                 renderMessagesView();
@@ -1831,6 +2072,7 @@
             if (!container) return;
 
             const search = (document.getElementById('msg-search')?.value || '').toLowerCase();
+            const countryFilter = document.getElementById('msg-country-filter')?.value || 'All';
             const me = (currentOperator || '').toLowerCase();
 
             const filtered = userMessages.filter(m => {
@@ -1841,8 +2083,13 @@
                     if (!me || m.sender.toLowerCase() !== me) return false;
                 }
 
+                if (countryFilter !== 'All') {
+                    const msgCountry = m.country || 'Bangladesh';
+                    if (msgCountry !== countryFilter) return false;
+                }
+
                 if (search) {
-                    const hay = `${m.sender} ${m.recipient} ${m.subject} ${m.body}`.toLowerCase();
+                    const hay = `${m.sender} ${m.recipient} ${m.country || ''} ${m.subject} ${m.body}`.toLowerCase();
                     if (!hay.includes(search)) return false;
                 }
                 return true;
@@ -1869,25 +2116,27 @@
                     borderAccent = 'border-rose-300';
                 }
 
+                const countryBadge = getCountryBadgeHTML(m.country);
                 const canDelete = (me && m.sender.toLowerCase() === me) || me === 'admin';
 
                 return `
                     <div class="bg-white/95 backdrop-blur-xl p-4 sm:p-5 rounded-3xl shadow-md border ${borderAccent} space-y-2.5 transition hover:shadow-lg">
                         <div class="flex justify-between items-start gap-2">
                             <div class="flex items-center space-x-2.5">
-                                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shadow-sm">
+                                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shadow-sm flex-shrink-0">
                                     ${(m.sender || 'U').charAt(0).toUpperCase()}
                                 </div>
                                 <div>
                                     <div class="flex items-center flex-wrap gap-1.5">
                                         <span class="font-black text-slate-800 text-xs sm:text-sm">${m.sender}</span>
                                         <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg">${m.senderRole || 'User'}</span>
+                                        ${countryBadge}
                                         <span class="text-[10px] font-bold text-slate-500"><i class="fa-solid fa-arrow-right mx-1 text-slate-400"></i>${m.recipient}</span>
                                     </div>
                                     <span class="text-[11px] text-slate-400 font-medium">${m.timestamp}</span>
                                 </div>
                             </div>
-                            <div class="flex items-center space-x-1.5">
+                            <div class="flex items-center space-x-1.5 flex-shrink-0">
                                 ${priorityBadge}
                                 ${canDelete ? `
                                     <button onclick="deleteUserMessage('${m.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition" title="Delete Message">
@@ -2152,6 +2401,7 @@
                 document.getElementById('nav-msg-btn').className = activeClass;
                 populateMessageRecipients();
                 renderMessagesView();
+                syncMessagesFromCloud(false);
             } else if (view === 'customers') {
                 document.getElementById('view-customers').classList.remove('hidden');
                 document.getElementById('nav-cust-btn').className = activeClass;
